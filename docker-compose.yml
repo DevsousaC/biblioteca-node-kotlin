@@ -1,0 +1,35 @@
+services:
+  mongo:
+    image: mongo:latest
+    container_name: biblioteca-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - biblioteca-network
+    restart: always
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: biblioteca-api
+    ports:
+      - "3000:3000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/biblioteca_digital
+      - PORT=3000
+      - NODE_ENV=development
+    depends_on:
+      - mongo
+    networks:
+      - biblioteca-network
+    restart: always
+
+volumes:
+  mongo-data:
+
+networks:
+  biblioteca-network:
+    driver: bridge
